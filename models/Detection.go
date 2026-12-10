@@ -18,6 +18,7 @@ type DetectionRecord struct {
 
 type Detection struct {
 	DetectionRecord
-	Species Species `json:"species" doc:"The species of the animal(s) involved in this detection."`
-	User    User    `json:"user" doc:"The data-system account that provided this detection."`
+	Species  Species `json:"species" doc:"The species of the animal(s) involved in this detection."`
+	User     User    `json:"user" doc:"The data-system account that provided this detection."`
+	Accuracy float64 `json:"accuracy" doc:"The approximate difference in metres between the reported location and the actual location of the detection."`
 }

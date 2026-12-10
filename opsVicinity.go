@@ -3,7 +3,7 @@ package wildlifenl
 import (
 	"context"
 	"net/http"
-	"time"
+	"strconv"
 
 	"github.com/UtrechtUniversity/wildlifenl/models"
 	"github.com/UtrechtUniversity/wildlifenl/stores"
@@ -20,45 +20,9 @@ func newVicinityOperations() *vicinityOperations {
 	return &vicinityOperations{Endpoint: "vicinity"}
 }
 
-func getVicinity(latitude, longitude float64) (*models.Vicinity, error) {
-	const radius int = 250
-	const hours int = 48
-
-	vicinity := new(models.Vicinity)
-	area := models.Circle{
-		Location: models.Point{
-			Latitude:  latitude,
-			Longitude: longitude,
-		},
-		Radius: float64(radius),
-	}
-	before := time.Now()
-	after := before.Add(-time.Duration(hours) * time.Hour)
-
-	animals, err := stores.NewAnimalStore(relationalDB, timeseriesDB).GetFiltered(&area, &after, &before)
-	if err != nil {
-		return nil, err
-	}
-	vicinity.Animals = animals
-
-	interactions, err := stores.NewInteractionStore(relationalDB).GetFiltered(&area, &after, &before)
-	if err != nil {
-		return nil, err
-	}
-	vicinity.Interactions = interactions
-
-	detections, err := stores.NewDetectionStore(relationalDB).GetFiltered(&area, &after, &before)
-	if err != nil {
-		return nil, err
-	}
-	vicinity.Detections = detections
-
-	return vicinity, nil
-}
-
 func (o *vicinityOperations) RegisterGetMine(api huma.API) {
 	name := "Get My Vicinity"
-	description := "Retrieve all Animals, Interactions and Detections in the vicinity of the current user. Vicinity is defined as a circular area of ~500 metres diameter around the user's current location, and a timespan of 48 hours since now."
+	description := "Retrieve all Animals, Interactions and Detections in the vicinity of the current user. Vicinity is configured as a circular area of ~" + strconv.Itoa(2*geo.vicinityRadiusMetres) + " metres diameter around the user's current location, and a timespan of " + strconv.Itoa(geo.vicinityHours) + " hours since " + strconv.Itoa(geo.minimumTimeAgoMinutes) + " minutes ago."
 	path := "/" + o.Endpoint + "/me/"
 	scopes := []string{}
 	method := http.MethodGet
@@ -71,7 +35,7 @@ func (o *vicinityOperations) RegisterGetMine(api huma.API) {
 			return nil, handleError(err)
 		}
 		if profile.Location != nil {
-			vicinity, err = getVicinity(profile.Location.Latitude, profile.Location.Longitude)
+			vicinity, err = geo.GetVicinity(profile.Location.Latitude, profile.Location.Longitude)
 			if err != nil {
 				return nil, handleError(err)
 			}

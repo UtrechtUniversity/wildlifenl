@@ -53,7 +53,7 @@ func (o *trackingReadingOperations) RegisterAdd(api huma.API) {
 		}
 		trackingReading.Conveyance = conveyance
 
-		vicinity, err := getVicinity(trackingReading.Location.Latitude, trackingReading.Location.Longitude)
+		vicinity, err := geo.GetVicinity(trackingReading.Location.Latitude, trackingReading.Location.Longitude)
 		if err != nil {
 			return nil, handleError(err)
 		}

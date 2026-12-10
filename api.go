@@ -37,6 +37,7 @@ var (
 	authRequests   *cache.Cache
 	ipRateLimiter  *rateLimiter
 	apiRateLimiter *rateLimiter
+	geo            *Geo
 )
 
 func Start(config *Configuration) error {
@@ -65,6 +66,7 @@ func Start(config *Configuration) error {
 	authRequests = cache.New(time.Duration(config.CacheAuthRequestDurationMinutes)*time.Minute, 12*time.Hour)
 	ipRateLimiter = newRateLimiter(config.RateLimitIPWindow, config.RateLimitIPMaxRequests, config.RateLimitBaseCooldown, config.RateLimitMaxCooldown, config.RateLimitPenaltyDecay)
 	apiRateLimiter = newRateLimiter(config.RateLimitWindow, config.RateLimitMaxRequests, config.RateLimitBaseCooldown, config.RateLimitMaxCooldown, config.RateLimitPenaltyDecay)
+	geo = newGeo(config.VicinityRadiusMetres, config.VicinityHours, config.VicinityMinimumTimeAgoMinutes, config.VicinityMinimumFuzzyAccuracyMetres, config.VicinityMaximumFuzzyAccuracyMetres)
 	apiConfig := huma.DefaultConfig(appName, config.Version)
 	apiConfig.Info.Description = appDescription
 	apiConfig.Security = []map[string][]string{{"auth": {}}}

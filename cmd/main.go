@@ -191,6 +191,56 @@ func main() {
 	}
 	config.FirebaseCredentials = []byte(firebaseCredentials)
 
+	config.VicinityRadiusMetres = 100
+	vicinityRadiusMetres := os.Getenv("VICINITY_RADIUS_METRES")
+	if vicinityRadiusMetres != "" {
+		vicinityRadiusMetresNum, err := strconv.Atoi(vicinityRadiusMetres)
+		if err != nil || vicinityRadiusMetresNum < 10 || vicinityRadiusMetresNum > 1000 {
+			log.Fatal("environment variable VICINITY_RADIUS_METRES must be empty for the default value of 100, or an integer: 10 <= x <= 1000")
+		}
+		config.VicinityRadiusMetres = vicinityRadiusMetresNum
+	}
+
+	config.VicinityHours = 48
+	vicinityHours := os.Getenv("VICINITY_HOURS")
+	if vicinityHours != "" {
+		vicinityHoursNum, err := strconv.Atoi(vicinityHours)
+		if err != nil || vicinityHoursNum < 1 || vicinityHoursNum > 96 {
+			log.Fatal("environment variable VICINITY_HOURS must be empty for the default value of 48, or an integer: 1 <= x <= 96")
+		}
+		config.VicinityHours = vicinityHoursNum
+	}
+
+	config.VicinityMinimumTimeAgoMinutes = 15
+	vicinityMinimumTimeAgoMinutes := os.Getenv("VICINITY_MINIMUM_TIME_AGO_MINUTES")
+	if vicinityMinimumTimeAgoMinutes != "" {
+		vicinityMinimumTimeAgoMinutesNum, err := strconv.Atoi(vicinityMinimumTimeAgoMinutes)
+		if err != nil || vicinityMinimumTimeAgoMinutesNum < 1 || vicinityMinimumTimeAgoMinutesNum > 3600 {
+			log.Fatal("environment variable VICINITY_MINIMUM_TIME_AGO_MINUTES must be empty for the default value of 15, or an integer: 1 <= x <= 3600")
+		}
+		config.VicinityMinimumTimeAgoMinutes = vicinityMinimumTimeAgoMinutesNum
+	}
+
+	config.VicinityMinimumFuzzyAccuracyMetres = 3
+	vicinityMinimumFuzzyAccuracyMetres := os.Getenv("VICINITY_MINIMUM_FUZZY_ACCURACY_METRES")
+	if vicinityMinimumFuzzyAccuracyMetres != "" {
+		vicinityMinimumFuzzyAccuracyMetresNum, err := strconv.Atoi(vicinityMinimumFuzzyAccuracyMetres)
+		if err != nil || vicinityMinimumFuzzyAccuracyMetresNum < 1 || vicinityMinimumFuzzyAccuracyMetresNum > 10 {
+			log.Fatal("environment variable VICINITY_MINIMUM_FUZZY_ACCURACY_METRES must be empty for the default value of 3, or an integer: 1 <= x <= 10")
+		}
+		config.VicinityMinimumFuzzyAccuracyMetres = vicinityMinimumFuzzyAccuracyMetresNum
+	}
+
+	config.VicinityMaximumFuzzyAccuracyMetres = 15
+	vicinityMaximumFuzzyAccuracyMetres := os.Getenv("VICINITY_MAXIMUM_FUZZY_ACCURACY_METRES")
+	if vicinityMaximumFuzzyAccuracyMetres != "" {
+		vicinityMaximumFuzzyAccuracyMetresNum, err := strconv.Atoi(vicinityMaximumFuzzyAccuracyMetres)
+		if err != nil || vicinityMaximumFuzzyAccuracyMetresNum < 10 || vicinityMaximumFuzzyAccuracyMetresNum > 50 {
+			log.Fatal("environment variable VICINITY_MAXIMUM_FUZZY_ACCURACY_METRES must be empty for the default value of 15, or an integer: 10 <= x <= 50")
+		}
+		config.VicinityMaximumFuzzyAccuracyMetres = vicinityMaximumFuzzyAccuracyMetresNum
+	}
+
 	if err := migrateDatabase(config); err != nil {
 		log.Fatal("Database migration error:", err)
 	}
