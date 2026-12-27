@@ -13,7 +13,7 @@ func NewQuestionnaireStore(db *sql.DB) *QuestionnaireStore {
 	s := QuestionnaireStore{
 		relationalDB: db,
 		query: `
-		SELECT q."ID" AS "questionnaireID", q."name", q."identifier", q."notifyAfter", e."ID", e."name", e."start", e."end", t."ID", t."name", t."description", u."ID", u."name", COALESCE(s."ID", '00000000-0000-0000-0000-000000000000'), COALESCE(s."name", ''), COALESCE(s."commonName", '')
+		SELECT q."ID" AS "questionnaireID", q."name", q."identifier", q."notifyAfter", e."ID", e."name", e."start", e."end", t."ID", t."name", t."description", u."ID", u."name", COALESCE(s."ID", '00000000-0000-0000-0000-000000000000'), COALESCE(s."name", ''), COALESCE(s."commonName", ''), COALESCE(s."variant", '')
 		FROM "questionnaire" q
 		INNER JOIN "experiment" e ON e."ID" = q."experimentID"
 		INNER JOIN "interactionType" t ON t."ID" = q."interactionTypeID"
@@ -35,7 +35,7 @@ func (s *QuestionnaireStore) process(rows *sql.Rows, err error) ([]models.Questi
 		var it models.InteractionType
 		var u models.User
 		var sp models.Species
-		if err := rows.Scan(&q.ID, &q.Name, &q.Identifier, &q.NotifyAfter, &e.ID, &e.Name, &e.Start, &e.End, &it.ID, &it.Name, &it.Description, &u.ID, &u.Name, &sp.ID, &sp.Name, &sp.CommonName); err != nil {
+		if err := rows.Scan(&q.ID, &q.Name, &q.Identifier, &q.NotifyAfter, &e.ID, &e.Name, &e.Start, &e.End, &it.ID, &it.Name, &it.Description, &u.ID, &u.Name, &sp.ID, &sp.Name, &sp.CommonName, &sp.Variant); err != nil {
 			if err == sql.ErrNoRows {
 				return nil, nil
 			}

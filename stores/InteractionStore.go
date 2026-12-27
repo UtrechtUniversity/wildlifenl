@@ -14,7 +14,7 @@ func NewInteractionStore(db *sql.DB) *InteractionStore {
 	s := InteractionStore{
 		relationalDB: db,
 		query: `
-		SELECT i."ID", i."timestamp", i."notes", i."location", i."moment", i."place", s."ID", s."name", s."commonName", u."ID", u."name", t."ID", t."name", t."description", COALESCE(sr."humanActivity", ''), COALESCE(sr."humanActivityOther", ''), COALESCE(sr."perceivedAnimalActivity", ''), COALESCE(sr."perceivedAnimalActivityOther", ''), COALESCE(dr."belonging",''), COALESCE(dr."perceivedLoss", ''), COALESCE(dr."preventiveMeasures", 0::boolean), COALESCE(dr."preventiveMeasuresDescription",''), COALESCE(cr."estimatedDamage",0), COALESCE(cr."severity",''), COALESCE(q."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(q."name",''), COALESCE(q."identifier",''), COALESCE(e."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(e."name",''), COALESCE(e."start",'2000-01-01'), COALESCE(e."end",'2000-01-01'), COALESCE(eu."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(eu."name",'')
+		SELECT i."ID", i."timestamp", i."notes", i."location", i."moment", i."place", s."ID", s."name", s."commonName", s."variant", u."ID", u."name", t."ID", t."name", t."description", COALESCE(sr."humanActivity", ''), COALESCE(sr."humanActivityOther", ''), COALESCE(sr."perceivedAnimalActivity", ''), COALESCE(sr."perceivedAnimalActivityOther", ''), COALESCE(dr."belonging",''), COALESCE(dr."perceivedLoss", ''), COALESCE(dr."preventiveMeasures", 0::boolean), COALESCE(dr."preventiveMeasuresDescription",''), COALESCE(cr."estimatedDamage",0), COALESCE(cr."severity",''), COALESCE(q."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(q."name",''), COALESCE(q."identifier",''), COALESCE(e."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(e."name",''), COALESCE(e."start",'2000-01-01'), COALESCE(e."end",'2000-01-01'), COALESCE(eu."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(eu."name",'')
 		FROM "interaction" i
 		INNER JOIN "species" s ON s."ID" = i."speciesID"
 		INNER JOIN "user" u ON u."ID" = i."userID"
@@ -41,7 +41,7 @@ func (s *InteractionStore) process(rows *sql.Rows, err error) ([]models.Interact
 		var dr models.DamageReport
 		var cr models.CollisionReport
 		var q models.Questionnaire
-		if err := rows.Scan(&i.ID, &i.Timestamp, &i.Notes, &i.Location, &i.Moment, &i.Place, &i.Species.ID, &i.Species.Name, &i.Species.CommonName, &i.User.ID, &i.User.Name, &i.Type.ID, &i.Type.Name, &i.Type.Description, &sr.HumanActivity, &sr.HumanActivityOther, &sr.PerceivedAnimalActivity, &sr.PerceivedAnimalActivityOther, &dr.Belonging, &dr.PerceivedLoss, &dr.PreventiveMeasures, &dr.PreventiveMeasuresDescription, &cr.EstimatedDamage, &cr.Severity, &q.ID, &q.Name, &q.Identifier, &q.Experiment.ID, &q.Experiment.Name, &q.Experiment.Start, &q.Experiment.End, &q.Experiment.User.ID, &q.Experiment.User.Name); err != nil {
+		if err := rows.Scan(&i.ID, &i.Timestamp, &i.Notes, &i.Location, &i.Moment, &i.Place, &i.Species.ID, &i.Species.Name, &i.Species.CommonName, &i.Species.Variant, &i.User.ID, &i.User.Name, &i.Type.ID, &i.Type.Name, &i.Type.Description, &sr.HumanActivity, &sr.HumanActivityOther, &sr.PerceivedAnimalActivity, &sr.PerceivedAnimalActivityOther, &dr.Belonging, &dr.PerceivedLoss, &dr.PreventiveMeasures, &dr.PreventiveMeasuresDescription, &cr.EstimatedDamage, &cr.Severity, &q.ID, &q.Name, &q.Identifier, &q.Experiment.ID, &q.Experiment.Name, &q.Experiment.Start, &q.Experiment.End, &q.Experiment.User.ID, &q.Experiment.User.Name); err != nil {
 			return nil, err
 		}
 		if i.Type.ID == 1 {

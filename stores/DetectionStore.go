@@ -14,7 +14,7 @@ func NewDetectionStore(db *sql.DB) *DetectionStore {
 	s := DetectionStore{
 		relationalDB: db,
 		query: `
-		SELECT d."ID", d."location", d."start", d."end", d."deploymentID", d."sensorType", d."uri", s."ID", s."name", s."commonName", u."ID", u."name"
+		SELECT d."ID", d."location", d."start", d."end", d."deploymentID", d."sensorType", d."uri", s."ID", s."name", s."commonName", s."variant", u."ID", u."name"
 		FROM "detection" d
 		INNER JOIN "species" s ON s."ID" = d."speciesID"
 		INNER JOIN "user" u ON u."ID" = d."userID"
@@ -30,7 +30,7 @@ func (s *DetectionStore) process(rows *sql.Rows, err error) ([]models.Detection,
 	detections := make([]models.Detection, 0)
 	for rows.Next() {
 		var d models.Detection
-		if err := rows.Scan(&d.ID, &d.Location, &d.Start, &d.End, &d.DeploymentID, &d.SensorType, &d.URI, &d.Species.ID, &d.Species.Name, &d.Species.CommonName, &d.User.ID, &d.User.Name); err != nil {
+		if err := rows.Scan(&d.ID, &d.Location, &d.Start, &d.End, &d.DeploymentID, &d.SensorType, &d.URI, &d.Species.ID, &d.Species.Name, &d.Species.CommonName, &d.Species.Variant, &d.User.ID, &d.User.Name); err != nil {
 			return nil, err
 		}
 		a, err := NewDetectionAnimalStore(s.relationalDB).GetAllForDetection(d.ID) // Potential performance issue, as it is being called inside a loop.

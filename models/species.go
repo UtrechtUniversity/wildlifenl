@@ -9,4 +9,5 @@ type Species struct {
 	RoleInNature string `json:"roleInNature" doc:"The role this species has in nature."`
 	Description  string `json:"description" doc:"Information about this species."`
 	Behaviour    string `json:"behaviour" doc:"Information on the behaviour of this species."`
+	Variant      string `json:"variant,omitempty" doc:"The variant of this species."`
 }

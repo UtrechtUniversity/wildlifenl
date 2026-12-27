@@ -13,7 +13,7 @@ func NewZoneStore(db *sql.DB) *ZoneStore {
 	s := ZoneStore{
 		relationalDB: db,
 		query: `
-		SELECT z."ID", z."deactivated", z."created", z."name", z."definition", u."ID", u."name", COALESCE(s."ID", '00000000-0000-0000-0000-000000000000'), COALESCE(s."name",''), COALESCE(s."commonName",'')
+		SELECT z."ID", z."deactivated", z."created", z."name", z."definition", u."ID", u."name", COALESCE(s."ID", '00000000-0000-0000-0000-000000000000'), COALESCE(s."name",''), COALESCE(s."commonName",''), COALESCE(s."variant",'')
 		FROM "zone" z
 		INNER JOIN "user" u ON u."ID" = z."userID"
 		LEFT JOIN "zone_species" x ON x."zoneID" = z."ID"
@@ -37,7 +37,7 @@ func (s *ZoneStore) process(rows *sql.Rows, err error) ([]models.Zone, error) {
 	for rows.Next() {
 		var user models.User
 		var species models.Species
-		if err := rows.Scan(&zoneID, &zoneDeactivated, &zoneCreated, &zoneName, &zoneDefinition, &user.ID, &user.Name, &species.ID, &species.Name, &species.CommonName); err != nil {
+		if err := rows.Scan(&zoneID, &zoneDeactivated, &zoneCreated, &zoneName, &zoneDefinition, &user.ID, &user.Name, &species.ID, &species.Name, &species.CommonName, &species.Variant); err != nil {
 			if err == sql.ErrNoRows {
 				return nil, nil
 			}

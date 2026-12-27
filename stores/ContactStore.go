@@ -12,7 +12,7 @@ func NewContactStore(relationalDB *sql.DB) *ContactStore {
 	s := ContactStore{
 		relationalDB: relationalDB,
 		query: `
-			SELECT c."ID", c."start", c."end", c."startLocation", c."endLocation", d."sensorID", d."contactHardwareAddress", d."start", d."end", a."ID", a."name", a."location", s."ID", s."name", s."commonName", u."ID", u."name"
+			SELECT c."ID", c."start", c."end", c."startLocation", c."endLocation", d."sensorID", d."contactHardwareAddress", d."start", d."end", a."ID", a."name", a."location", s."ID", s."name", s."commonName", s."variant", u."ID", u."name"
 			FROM "contact" c
 			INNER JOIN "borneSensorDeployment" d ON d."ID" = c."borneSensorDeploymentID"
 			INNER JOIN "animal" a ON a."ID" = d."animalID"
@@ -30,7 +30,7 @@ func (s *ContactStore) process(rows *sql.Rows, err error) ([]models.Contact, err
 	contacts := make([]models.Contact, 0)
 	for rows.Next() {
 		var c models.Contact
-		if err := rows.Scan(&c.ID, &c.Start, &c.End, &c.StartLocation, &c.EndLocation, &c.BorneSensorDeployment.SensorID, &c.BorneSensorDeployment.ContactHardwareAddress, &c.BorneSensorDeployment.Start, &c.BorneSensorDeployment.End, &c.BorneSensorDeployment.Animal.ID, &c.BorneSensorDeployment.Animal.Identifier, &c.BorneSensorDeployment.Animal.Location, &c.BorneSensorDeployment.Animal.Species.ID, &c.BorneSensorDeployment.Animal.Species.Name, &c.BorneSensorDeployment.Animal.Species.CommonName, &c.User.ID, &c.User.Name); err != nil {
+		if err := rows.Scan(&c.ID, &c.Start, &c.End, &c.StartLocation, &c.EndLocation, &c.BorneSensorDeployment.SensorID, &c.BorneSensorDeployment.ContactHardwareAddress, &c.BorneSensorDeployment.Start, &c.BorneSensorDeployment.End, &c.BorneSensorDeployment.Animal.ID, &c.BorneSensorDeployment.Animal.Identifier, &c.BorneSensorDeployment.Animal.Location, &c.BorneSensorDeployment.Animal.Species.ID, &c.BorneSensorDeployment.Animal.Species.Name, &c.BorneSensorDeployment.Animal.Species.CommonName, &c.BorneSensorDeployment.Animal.Species.Variant, &c.User.ID, &c.User.Name); err != nil {
 			return nil, err
 		}
 		contacts = append(contacts, c)

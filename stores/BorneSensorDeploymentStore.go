@@ -15,7 +15,7 @@ func NewBorneSensorDeploymentStore(relationalDB *sql.DB, timeseriesDB *timeserie
 		relationalDB: relationalDB,
 		timeseriesDB: timeseriesDB,
 		query: `
-			SELECT d."ID", d."sensorID", d."contactHardwareAddress", d."start", d."end", a."ID", a."name", a."location", s."ID", s."name", s."commonName", COALESCE(u."ID", '00000000-0000-0000-0000-000000000000'), COALESCE(u."name", '')
+			SELECT d."ID", d."sensorID", d."contactHardwareAddress", d."start", d."end", a."ID", a."name", a."location", s."ID", s."name", s."commonName", s."variant", COALESCE(u."ID", '00000000-0000-0000-0000-000000000000'), COALESCE(u."name", '')
 			FROM "borneSensorDeployment" d
 			INNER JOIN "animal" a ON a."ID" = d."animalID"
 			INNER JOIN "species" s ON s."ID" = a."speciesID"
@@ -33,7 +33,7 @@ func (s *BorneSensorDeploymentStore) process(rows *sql.Rows, err error) ([]model
 	for rows.Next() {
 		var d models.BorneSensorDeployment
 		var u models.User
-		if err := rows.Scan(&d.ID, &d.SensorID, &d.ContactHardwareAddress, &d.Start, &d.End, &d.Animal.ID, &d.Animal.Identifier, &d.Animal.Location, &d.Animal.Species.ID, &d.Animal.Species.Name, &d.Animal.Species.CommonName, &u.ID, &u.Name); err != nil {
+		if err := rows.Scan(&d.ID, &d.SensorID, &d.ContactHardwareAddress, &d.Start, &d.End, &d.Animal.ID, &d.Animal.Identifier, &d.Animal.Location, &d.Animal.Species.ID, &d.Animal.Species.Name, &d.Animal.Species.CommonName, &d.Animal.Species.Variant, &u.ID, &u.Name); err != nil {
 			return nil, err
 		}
 		if u.ID != "00000000-0000-0000-0000-000000000000" {

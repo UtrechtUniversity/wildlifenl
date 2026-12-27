@@ -12,7 +12,7 @@ func NewSpeciesStore(db *sql.DB) *SpeciesStore {
 	s := SpeciesStore{
 		relationalDB: db,
 		query: `
-		SELECT s."ID", s."name", s."commonName", s."category", s."advice", s."roleInNature", s."description", s."behaviour"
+		SELECT s."ID", s."name", s."commonName", s."category", s."advice", s."roleInNature", s."description", s."behaviour", s."variant"
 		FROM "species" s
 		`,
 	}
@@ -26,7 +26,7 @@ func (s *SpeciesStore) process(rows *sql.Rows, err error) ([]models.Species, err
 	speciesX := make([]models.Species, 0)
 	for rows.Next() {
 		var s models.Species
-		if err := rows.Scan(&s.ID, &s.Name, &s.CommonName, &s.Category, &s.Advice, &s.RoleInNature, &s.Description, &s.Behaviour); err != nil {
+		if err := rows.Scan(&s.ID, &s.Name, &s.CommonName, &s.Category, &s.Advice, &s.RoleInNature, &s.Description, &s.Behaviour, &s.Variant); err != nil {
 			return nil, err
 		}
 		speciesX = append(speciesX, s)
@@ -52,6 +52,7 @@ func (s *SpeciesStore) Get(speciesID string) (*models.Species, error) {
 func (s *SpeciesStore) GetByName(name string) (*models.Species, error) {
 	query := s.query + `
 		WHERE s."name" = $1
+		AND s."variant" = $2
 	`
 	rows, err := s.relationalDB.Query(query, name)
 	result, err := s.process(rows, err)
@@ -74,11 +75,11 @@ func (s *SpeciesStore) GetAll() ([]models.Species, error) {
 
 func (s *SpeciesStore) Add(species *models.Species) (*models.Species, error) {
 	query := `
-		INSERT INTO "species"("name", "commonName", "category", "advice", "roleInNature", "description", "behaviour") VALUES($1, $2, $3, $4, $5, $6, $7)
+		INSERT INTO "species"("name", "commonName", "category", "advice", "roleInNature", "description", "behaviour", "variant") VALUES($1, $2, $3, $4, $5, $6, $7, $8)
 		RETURNING "ID"
 	`
 	var id string
-	row := s.relationalDB.QueryRow(query, species.Name, species.CommonName, species.Category, species.Advice, species.RoleInNature, species.Description, species.Behaviour)
+	row := s.relationalDB.QueryRow(query, species.Name, species.CommonName, species.Category, species.Advice, species.RoleInNature, species.Description, species.Behaviour, species.Variant)
 	if err := row.Scan(&id); err != nil {
 		return nil, err
 	}
@@ -87,12 +88,12 @@ func (s *SpeciesStore) Add(species *models.Species) (*models.Species, error) {
 
 func (s *SpeciesStore) Update(speciesID string, species *models.Species) (*models.Species, error) {
 	query := `
-		UPDATE "species" SET "name" = $2, "commonName" = $3, "category" = $4, "advice" = $5, "roleInNature" = $6, "description" = $7, "behaviour" = $8
+		UPDATE "species" SET "name" = $2, "commonName" = $3, "category" = $4, "advice" = $5, "roleInNature" = $6, "description" = $7, "behaviour" = $8, "variant" = $9
 		WHERE "ID" = $1
 		RETURNING "ID"
 	`
 	var id string
-	row := s.relationalDB.QueryRow(query, speciesID, species.Name, species.CommonName, species.Category, species.Advice, species.RoleInNature, species.Description, species.Behaviour)
+	row := s.relationalDB.QueryRow(query, speciesID, species.Name, species.CommonName, species.Category, species.Advice, species.RoleInNature, species.Description, species.Behaviour, species.Variant)
 	if err := row.Scan(&id); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
