@@ -156,6 +156,8 @@ func (s *ConveyanceStore) AddForTrackingReading(trackingReading *models.Tracking
 			INNER JOIN "user" u ON u."ID" = $1
 			LEFT JOIN "livingLab" l ON l."ID" = e."livingLabID"
 			WHERE ABS(extract(epoch FROM u."locationTimestamp" - n."locationTimestamp")) / 60 < m."encounterMinutes" 
+			AND u."locationTimestamp" >= NOW() - m."encounterMinutes" * INTERVAL '1 minute'
+			AND n."locationTimestamp" >= NOW() - m."encounterMinutes" * INTERVAL '1 minute'
 			AND CIRCLE(n."location", CAST(m."encounterMeters" AS FLOAT) / 10000) @> u."location"
 			AND e."start" < u."locationTimestamp"
 			AND (e."end" IS NULL OR e."end" > u."locationTimestamp")
