@@ -58,7 +58,7 @@ func (s *AlarmStore) process(rows *sql.Rows, err error) ([]models.Alarm, error) 
 				alarm.Interaction = &i
 			}
 			if d.ID != "00000000-0000-0000-0000-000000000000" {
-				d.Species = s
+				d.Species = &s
 				alarm.Detection = &d
 			}
 			if n.ID != "00000000-0000-0000-0000-000000000000" {
