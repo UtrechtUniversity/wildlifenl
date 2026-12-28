@@ -36,7 +36,20 @@ func (o *conveyanceOperations) RegisterGetMine(api huma.API) {
 		if err != nil {
 			return nil, handleError(err)
 		}
-		return &ConveyancesHolder{Body: conveyances}, nil
+		result := make([]models.Conveyance, 0)
+		for _, conveyance := range conveyances {
+			if conveyance.Detection != nil {
+				lat, lon, acc, err := geo.fuzzLocation(conveyance.Detection.Location.Latitude, conveyance.Detection.Location.Longitude, 0, 0)
+				if err != nil {
+					return nil, handleError(err)
+				}
+				conveyance.Detection.Location.Latitude = lat
+				conveyance.Detection.Location.Longitude = lon
+				conveyance.Detection.Accuracy = acc
+			}
+			result = append(result, conveyance)
+		}
+		return &ConveyancesHolder{Body: result}, nil
 	})
 }
 

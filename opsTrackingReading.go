@@ -52,7 +52,15 @@ func (o *trackingReadingOperations) RegisterAdd(api huma.API) {
 			return nil, handleError(err)
 		}
 		trackingReading.Conveyance = conveyance
-
+		if trackingReading.Conveyance != nil && trackingReading.Conveyance.Detection != nil {
+			latitude, longitude, accuracy, err := geo.fuzzLocation(trackingReading.Conveyance.Detection.Location.Latitude, trackingReading.Conveyance.Detection.Location.Longitude, 0, 0)
+			if err != nil {
+				return nil, handleError(err)
+			}
+			trackingReading.Conveyance.Detection.Location.Latitude = latitude
+			trackingReading.Conveyance.Detection.Location.Longitude = longitude
+			trackingReading.Conveyance.Detection.Accuracy = accuracy
+		}
 		vicinity, err := geo.GetVicinity(trackingReading.Location.Latitude, trackingReading.Location.Longitude)
 		if err != nil {
 			return nil, handleError(err)
