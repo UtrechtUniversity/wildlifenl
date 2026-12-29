@@ -10,7 +10,7 @@ type MessageRecord struct {
 	SpeciesID      *string `json:"speciesID,omitempty" format:"uuid" writeOnly:"true" doc:"The optional ID of the species this message is associated with."`
 	AnswerID       *string `json:"answerID,omitempty" format:"uuid" writeOnly:"true" doc:"The optional ID of the answer this message is associated with."`
 	TriggerMeters  *int    `json:"triggerMeters,omitempty" minimum:"1" doc:"The distance in meters between location measurements of humans and the specified trigger to send this message. Only used if trigger = encounter or trigger = detection."`
-	TriggerMinutes *int    `json:"triggerMinutes,omitempty" minimum:"1" doc:"Time window in minutes for encounter and detection messages. The window limits the age of the human reading and of the animal reading or detection end. The gap between readings must be shorter than the window for encounters. For detections, the gap to the detection interval may equal the window."`
+	TriggerMinutes *int    `json:"triggerMinutes,omitempty" minimum:"1" doc:"Time window in minutes for encounter and detection messages. The human reading and the animal reading or detection end must fall within the window ending now, including both endpoints. The gap between readings must be shorter than the window for encounters. For detections, the gap to the detection interval may equal the window."`
 }
 
 type Message struct {

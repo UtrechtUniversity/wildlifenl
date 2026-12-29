@@ -167,12 +167,12 @@ func (s *ConveyanceStore) AddForTrackingReading(trackingReading *models.Tracking
 				INNER JOIN "user" u ON u."ID" = $1
 				LEFT JOIN "livingLab" l ON l."ID" = e."livingLabID"
 				WHERE m."trigger" = 'encounter'
-				AND ABS(extract(epoch FROM u."locationTimestamp" - n."locationTimestamp")) / 60 < m."triggerMinutes"
-				AND u."locationTimestamp" >= NOW() - (m."triggerMinutes" * interval '1 minute')
-				AND n."locationTimestamp" >= NOW() - (m."triggerMinutes" * interval '1 minute')
-				AND CIRCLE(n."location", CAST(m."triggerMeters" AS FLOAT) / 10000) @> u."location"
-				AND e."start" < u."locationTimestamp"
-				AND (e."end" IS NULL OR e."end" > u."locationTimestamp")
+				AND ABS(extract(epoch FROM $3::timestamptz - n."locationTimestamp")) / 60 < m."triggerMinutes"
+				AND $3::timestamptz BETWEEN NOW() - (m."triggerMinutes" * interval '1 minute') AND NOW()
+				AND n."locationTimestamp" BETWEEN NOW() - (m."triggerMinutes" * interval '1 minute') AND NOW()
+				AND CIRCLE(n."location", CAST(m."triggerMeters" AS FLOAT) / 10000) @> $2::point
+				AND e."start" < $3::timestamptz
+				AND (e."end" IS NULL OR e."end" > $3::timestamptz)
 				AND (l."ID" IS NULL OR l."definition" @> $2)
 
 				UNION ALL
@@ -185,11 +185,12 @@ func (s *ConveyanceStore) AddForTrackingReading(trackingReading *models.Tracking
 				INNER JOIN "user" u ON u."ID" = $1
 				LEFT JOIN "livingLab" l ON l."ID" = e."livingLabID"
 				WHERE m."trigger" = 'detection'
-				AND u."locationTimestamp" >= d."start" - (m."triggerMinutes" * interval '1 minute')
-				AND u."locationTimestamp" <= d."end" + (m."triggerMinutes" * interval '1 minute')
-				AND u."locationTimestamp" >= NOW() - (m."triggerMinutes" * interval '1 minute')
-				AND d."end" >= NOW() - (m."triggerMinutes" * interval '1 minute')
-				AND CIRCLE(d."location", CAST(m."triggerMeters" AS FLOAT) / 10000) @> u."location"
+				AND d."start" <= d."end"
+				AND $3::timestamptz >= d."start" - (m."triggerMinutes" * interval '1 minute')
+				AND $3::timestamptz <= d."end" + (m."triggerMinutes" * interval '1 minute')
+				AND $3::timestamptz BETWEEN NOW() - (m."triggerMinutes" * interval '1 minute') AND NOW()
+				AND d."end" BETWEEN NOW() - (m."triggerMinutes" * interval '1 minute') AND NOW()
+				AND CIRCLE(d."location", CAST(m."triggerMeters" AS FLOAT) / 10000) @> $2::point
 				AND e."start" < d."end"
 				AND (e."end" IS NULL OR e."end" > d."start")
 				AND (l."ID" IS NULL OR l."definition" @> $2)
@@ -199,7 +200,7 @@ func (s *ConveyanceStore) AddForTrackingReading(trackingReading *models.Tracking
 			RETURNING "ID", "timestamp", "userID", "messageID", "animalID", "responseID", "alarmID", "detectionID"
 		)
 	` + strings.Replace(s.query, "FROM \"conveyance\"", "FROM inserted", 1)
-	rows, err := s.relationalDB.Query(query, trackingReading.UserID, trackingReading.Location)
+	rows, err := s.relationalDB.Query(query, trackingReading.UserID, trackingReading.Location, trackingReading.Timestamp)
 	if err != nil {
 		return nil, err
 	}
