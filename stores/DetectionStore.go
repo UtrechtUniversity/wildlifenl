@@ -14,9 +14,9 @@ func NewDetectionStore(db *sql.DB) *DetectionStore {
 	s := DetectionStore{
 		relationalDB: db,
 		query: `
-		SELECT d."ID", d."location", d."start", d."end", d."deploymentID", d."sensorType", d."uri", s."ID", s."name", s."commonName", s."variant", u."ID", u."name"
+		SELECT d."ID", d."location", d."start", d."end", d."deploymentID", d."sensorType", d."uri", COALESCE(s."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(s."name",''), COALESCE(s."commonName",''), COALESCE(s."variant",''), u."ID", u."name"
 		FROM "detection" d
-		INNER JOIN "species" s ON s."ID" = d."speciesID"
+		LEFT JOIN "species" s ON s."ID" = d."speciesID"
 		INNER JOIN "user" u ON u."ID" = d."userID"
 		`,
 	}
@@ -30,8 +30,12 @@ func (s *DetectionStore) process(rows *sql.Rows, err error) ([]models.Detection,
 	detections := make([]models.Detection, 0)
 	for rows.Next() {
 		var d models.Detection
-		if err := rows.Scan(&d.ID, &d.Location, &d.Start, &d.End, &d.DeploymentID, &d.SensorType, &d.URI, &d.Species.ID, &d.Species.Name, &d.Species.CommonName, &d.Species.Variant, &d.User.ID, &d.User.Name); err != nil {
+		var sp models.Species
+		if err := rows.Scan(&d.ID, &d.Location, &d.Start, &d.End, &d.DeploymentID, &d.SensorType, &d.URI, &sp.ID, &sp.Name, &sp.CommonName, &sp.Variant, &d.User.ID, &d.User.Name); err != nil {
 			return nil, err
+		}
+		if sp.ID != "00000000-0000-0000-0000-000000000000" {
+			d.Species = &sp
 		}
 		a, err := NewDetectionAnimalStore(s.relationalDB).GetAllForDetection(d.ID) // Potential performance issue, as it is being called inside a loop.
 		if err != nil {
@@ -67,19 +71,24 @@ func (s *DetectionStore) GetAll() ([]models.Detection, error) {
 }
 
 func (s *DetectionStore) Add(userID string, detection models.DetectionRecord) (*models.Detection, error) {
-	species, err := NewSpeciesStore(s.relationalDB).GetByName(detection.SpeciesName)
+	species, err := NewSpeciesStore(s.relationalDB).GetByName(detection.SpeciesName, detection.SpeciesVariant)
 	if err != nil {
 		return nil, err
 	}
-	if species == nil {
-		return nil, &ErrRecordInattainable{message: "no species with name " + detection.SpeciesName + " exists"}
-	}
 	query := `
-		INSERT INTO "detection"("userID", "location", "start", "end", "deploymentID", "sensorType", "uri", "speciesID") VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+		INSERT INTO "detection"("userID", "location", "start", "end", "deploymentID", "sensorType", "uri", "speciesID", "speciesName", "speciesVariant") VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		RETURNING "ID"
 	`
+	var speciesID *string
+	if species != nil {
+		speciesID = &species.ID
+	}
+	speciesVariant := ""
+	if detection.SpeciesVariant != nil {
+		speciesVariant = *detection.SpeciesVariant
+	}
 	var id string
-	row := s.relationalDB.QueryRow(query, userID, detection.Location, detection.Start, detection.End, detection.DeploymentID, detection.SensorType, detection.URI, species.ID)
+	row := s.relationalDB.QueryRow(query, userID, detection.Location, detection.Start, detection.End, detection.DeploymentID, detection.SensorType, detection.URI, speciesID, detection.SpeciesName, speciesVariant)
 	if err := row.Scan(&id); err != nil {
 		return nil, err
 	}

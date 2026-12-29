@@ -60,19 +60,19 @@ func (g *Geo) GetVicinity(latitude, longitude float64) (*models.Vicinity, error)
 	}
 	vicinity.Detections = make([]models.Detection, 0)
 	for _, d := range detections {
-		lat, lon, a, err := g.fuzzLocation(d.Location.Latitude, d.Location.Longitude, 0, 0, float64(g.minimumFuzzyAccuracyMetres), float64(g.maximumFuzzyAccuracyMetres))
+		lat, lon, a, err := g.fuzzLocation(d.Location.Latitude, d.Location.Longitude, 0, 0)
 		if err != nil {
 			return nil, fmt.Errorf("cannot fuzzy the location: %w", err)
 		}
 		d.Location.Latitude = lat
-		d.Location.Latitude = lon
+		d.Location.Longitude = lon
 		d.Accuracy = a
 		vicinity.Detections = append(vicinity.Detections, d)
 	}
 	return vicinity, nil
 }
 
-func (g *Geo) fuzzLocation(latitude, longitude, accuracy, minAccuracy, minMoveMeters, maxMoveMeters float64) (float64, float64, float64, error) {
+func (g *Geo) fuzzLocation(latitude, longitude, accuracy, minAccuracy float64) (float64, float64, float64, error) {
 	if latitude < -90 || latitude > 90 {
 		return 0, 0, 0, errors.New("latitude must be between -90 and 90")
 	}
@@ -82,6 +82,8 @@ func (g *Geo) fuzzLocation(latitude, longitude, accuracy, minAccuracy, minMoveMe
 	if accuracy < 0 || minAccuracy < 0 {
 		return 0, 0, 0, errors.New("accuracies must be non-negative")
 	}
+	minMoveMeters := float64(g.minimumFuzzyAccuracyMetres)
+	maxMoveMeters := float64(g.maximumFuzzyAccuracyMetres)
 	if minMoveMeters < 0 || maxMoveMeters < minMoveMeters {
 		return 0, 0, 0, errors.New("movement distances must be non-negative, and maxMoveMeters must be at least minMoveMeters")
 	}

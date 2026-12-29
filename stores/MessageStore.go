@@ -13,7 +13,7 @@ func NewMessageStore(db *sql.DB) *MessageStore {
 	s := MessageStore{
 		relationalDB: db,
 		query: `
-		SELECT m."ID", m."name", m."severity", m."text", m."trigger", m."encounterMeters", m."encounterMinutes", COALESCE(c."x", 0), e."ID", e."name", e."description", e."start", e."end", u."ID", u."name", COALESCE(s."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(s."name",''), COALESCE(s."commonName",''), COALESCE(s."variant",''), COALESCE(a."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(a."text",''), COALESCE(a."index",0)
+		SELECT m."ID", m."name", m."severity", m."text", m."trigger", m."triggerMeters", m."triggerMinutes", COALESCE(c."x", 0), e."ID", e."name", e."description", e."start", e."end", u."ID", u."name", COALESCE(s."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(s."name",''), COALESCE(s."commonName",''), COALESCE(s."variant",''), COALESCE(a."ID",'00000000-0000-0000-0000-000000000000'), COALESCE(a."text",''), COALESCE(a."index",0)
 		FROM "message" m
 		INNER JOIN "experiment" e ON e."ID" = m."experimentID"
 		INNER JOIN "user" u ON u."ID" = e."userID"
@@ -34,7 +34,7 @@ func (s *MessageStore) process(rows *sql.Rows, err error) ([]models.Message, err
 		var m models.Message
 		var s models.Species
 		var a models.Answer
-		if err := rows.Scan(&m.ID, &m.Name, &m.Severity, &m.Text, &m.Trigger, &m.EncounterMeters, &m.EncounterMinutes, &m.Activity, &m.Experiment.ID, &m.Experiment.Name, &m.Experiment.Description, &m.Experiment.Start, &m.Experiment.End, &m.Experiment.User.ID, &m.Experiment.User.Name, &s.ID, &s.Name, &s.CommonName, &s.Variant, &a.ID, &a.Text, &a.Index); err != nil {
+		if err := rows.Scan(&m.ID, &m.Name, &m.Severity, &m.Text, &m.Trigger, &m.TriggerMeters, &m.TriggerMinutes, &m.Activity, &m.Experiment.ID, &m.Experiment.Name, &m.Experiment.Description, &m.Experiment.Start, &m.Experiment.End, &m.Experiment.User.ID, &m.Experiment.User.Name, &s.ID, &s.Name, &s.CommonName, &s.Variant, &a.ID, &a.Text, &a.Index); err != nil {
 			if err == sql.ErrNoRows {
 				return nil, nil
 			}
@@ -73,11 +73,11 @@ func (s *MessageStore) GetAll() ([]models.Message, error) {
 
 func (s *MessageStore) Add(message *models.MessageRecord) (*models.Message, error) {
 	query := `
-		INSERT INTO "message"("name", "severity", "text", "trigger", "encounterMeters", "encounterMinutes", "experimentID", "speciesID", "answerID") VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
+		INSERT INTO "message"("name", "severity", "text", "trigger", "triggerMeters", "triggerMinutes", "experimentID", "speciesID", "answerID") VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		RETURNING "ID"
 	`
 	var id string
-	row := s.relationalDB.QueryRow(query, message.Name, message.Severity, message.Text, message.Trigger, message.EncounterMeters, message.EncounterMinutes, message.ExperimentID, message.SpeciesID, message.AnswerID)
+	row := s.relationalDB.QueryRow(query, message.Name, message.Severity, message.Text, message.Trigger, message.TriggerMeters, message.TriggerMinutes, message.ExperimentID, message.SpeciesID, message.AnswerID)
 	if err := row.Scan(&id); err != nil {
 		return nil, err
 	}

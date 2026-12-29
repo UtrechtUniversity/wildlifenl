@@ -49,12 +49,16 @@ func (s *SpeciesStore) Get(speciesID string) (*models.Species, error) {
 	return &result[0], nil
 }
 
-func (s *SpeciesStore) GetByName(name string) (*models.Species, error) {
+func (s *SpeciesStore) GetByName(name string, variant *string) (*models.Species, error) {
 	query := s.query + `
 		WHERE s."name" = $1
 		AND s."variant" = $2
 	`
-	rows, err := s.relationalDB.Query(query, name)
+	speciesVariant := ""
+	if variant != nil {
+		speciesVariant = *variant
+	}
+	rows, err := s.relationalDB.Query(query, name, speciesVariant)
 	result, err := s.process(rows, err)
 	if err != nil {
 		return nil, err
