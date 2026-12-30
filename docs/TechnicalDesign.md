@@ -130,7 +130,12 @@ Upon a new `Borne-Sensor-Reading` being posted, including lat/long, it should be
 Upon a new `Response` being posted, it should be checked whether this response refers to an `Answer`. If so, it should be checked whether a `Message` exists, in non-ended `Experiment`, that is associated with the same `Answer`. If the `Experiment` has an association with a `LivingLab`, the `Interaction` that is associated with the `Response` must have a spatiotemperal overlap[^3] with this `LivingLab`. If so, a new `Conveyance` must be created referring to that `Message` and associated with the `Response` and NOT with an `Animal` and NOT with an `Alarms`. The `Conveyance` and its `Message` should be in the response body of the post request. If multiple `Message`s qualify, a random single one is chosen as to not overload the end-user.
 
 ### Add Tracking-Reading -> Create Conveyance 
-Upon a new `Tracking-Reading` being posted, including lat/long, it should be checked whether there is an `Animal`, having a `Species` for which there a `Message` exists, in a non-ended `Experiment`, that has spatiotemperal overlap[^3], within the margins as specified by this `Message`, with this `Tracking-Reading`. If the `Experiment` has an association with a `LivingLab`, the `Tracking-Reading` must have a spatiotemperal overlap[^3] with this `LivingLab`. Then, a new `Conveyance` must be created referring to that `Message` and associated with `Animal` and NOT with a `Response` and NOT with `Alarm`. The `Conveyance` and its `Message` should be in the response body of the post request. If multiple `Message`s qualify, a random single one is chosen as to not overload the end-user.
+When a new `Tracking-Reading` is posted, use the location and timestamp from that reading to check nearby animals and detections of the matching species. The reading and the animal measurement or detection end must fall within the last `triggerMinutes` minutes, including both endpoints. Use the database clock. Future times do not qualify.
+
+- For an `encounter` message, the human and animal measurements must be less than `triggerMinutes` minutes apart. The experiment must be active at the time of the human measurement.
+- For a `detection` message, the detection must start no later than it ends. The human measurement must fall within the detection interval or at most `triggerMinutes` minutes before or after it. The experiment must overlap the detection interval.
+
+If the experiment has a `LivingLab`, the tracking location must be inside it. If multiple matches qualify, choose one match at random. Return the resulting `Conveyance` and its `Message` in the response, with a reference to the matching `Animal` or `Detection`.
 
 
 ### From created Alarms -> Create Conveyances
